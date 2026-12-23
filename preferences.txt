@@ -1,0 +1,101 @@
+# Preferences for the Service Notation Generator.
+#
+# One rule per line. An indented line continues the rule above. "#" starts a comment.
+# "in li:" or "in ma, ve:" limits a rule to those DCS services; without it, a rule applies
+# to every service. A hymn is named by its DCS text key (library|topic, as the log and
+# report show it) or by a name given to it below with "define".
+# Full grammar: the top of service_notation_generator/preferences.py.
+
+define "God is the Lord"        as liturgical.verses|psMA.beginning.v1.text
+define "Magnificat"             as he.h.m6|heHE.TinTimioteran.text
+define "Great Doxology"         as ho.ho03|hoMA.DoxologyGreatIntro.text
+define "Lauds verse 1"          as liturgical.verses|psMA.lauds.v1.text
+define "Lauds verse 2"          as liturgical.verses|psMA.lauds.v2.text
+define "Cherubic Hymn"          as eu.lichrysbasil|euLI.Key1102.text
+define "Cherubic Hymn, part 2"  as eu.lichrysbasil|euLI.Key1123.text
+define "parish Apolytikion"     as parish|Apolytikion
+
+
+# Which rows are hymns, and where their scores come from.
+
+# Decision 2026-10-23: the Kontakion and Oikos before the Synaxarion are read, not sung.
+# DCS marks them "reading", so they are not listed here and stay text.
+hymns are hymn or heirmos rows
+# A hymn none of the sources has prints as text (drop "then text" to leave such hymns out).
+try scores from hymn-sources, then byzantine, then western, then text
+# Decision 2026-10-23: of several scores of one kind on DCS, take the first in page order.
+# To prefer a composer everywhere instead: prefer scores containing dedes
+# Decision 2026-10-23: hymns printed as text are not marked on the page; the log and report
+# list them with the file they need. To mark them: mark hymns printed as text for lack of a score
+
+# Your own scores: hymn-sources/<first 5 words of the hymn> - Mode N.pdf (SPEC §5.1).
+name hymn-sources files by the first 5 words of the hymn
+# The Trisagion, Cherubic Hymn and "Holy, holy, holy" have no mode on the page.
+let hymns with no mode use a hymn-sources file in any mode
+# DCS appends superseded pages with this watermark to many Byzantine scores.
+leave out score pages marked "OLD VERSION"
+# A refrain repeated between verses (e.g. the Magnificat, decision 2026-10-23) has one
+# score holding the refrain, its repeats and the verses.
+score of any hymn includes its repeats and the verse or designation or mode rows between them
+
+
+# Rows that are not printed.
+
+# Decision 2026-11-13: the silent Lauds and Vespers stichologia, collapsed on the site.
+leave out rows whose key contains |psMA.lauds.stichologia.
+leave out rows whose key contains |psVE.stichologia.
+# Decision 2026-12-17: a "Glory." / "Both now." heading already says it, and DCS repeats
+# the full doxology as verse rows right after it.
+leave out verse rows pr.GloryToTheFather.text or pr.BothNowAndEver.text
+    right after ti.Glory or ti.BothNow or ti.GloryBothNow
+
+
+# Page layout, decisions 2026-10-23.
+
+# Below 90%, neumes look visibly unequal between hymns (80% was tried).
+shrink scores to no less than 90% of their size
+let scores run up to 30pt into the bottom margin to keep their headings
+# Scores are never split, so a part-empty page before a tall one is expected.
+accept gaps before scores too tall to fit
+
+
+# What a score already contains, so it is not printed beside the score.
+
+# Decision 2026-10-23: these scores include their psalm verses.
+score of "God is the Lord" includes verse rows around it
+score of "Magnificat" includes verse rows around it
+# Only the intro is a hymn row; the rest, through the closing Asmatikon "Holy God",
+# are reading rows that both DCS scores contain.
+score of "Great Doxology" includes reading rows around it
+# Decision 2026-11-13: lauds01 and lauds02 on DCS are one score holding both verses.
+score of "Lauds verse 1" includes next hymn "Lauds verse 2"
+
+
+# Divine Liturgy, decision 2026-11-13.
+
+# Only these hymns get notation; every other hymn prints as text. The Apolytikion in
+# Antiphon 3 can have any key (e.g. the Saint's heGA.KaiTroponMetochos.text1); only the
+# designation above it says "Apolytikion".
+in li: notate only hymns whose key contains Apolytikion
+    or hymns titled ti.Apolytikion
+    or hymns from ti.HymnsAfterSmallEntrance until hoLI.Trisagios
+
+# Always this file, never DCS. It holds both parts.
+in li: hymn "Cherubic Hymn" uses only file "cherubic-hymn - Mode 3.pdf"
+in li: score of "Cherubic Hymn" includes later hymn "Cherubic Hymn, part 2"
+
+# Your parish Apolytikion, where DCS says "The Apolytikion of the parish church is sung."
+# Uncomment and fill in: the mode, a score URL (e.g. the feast's score on dcs.goarch.org/media),
+# and the hymn's text, printed if the score cannot be used.
+# in li: after rubric ru.LocalChurchApolytikionSung
+#     insert hymn "parish Apolytikion" in mode 7
+#     with byzantine score https://dcs.goarch.org/media/m/dedes/en/me/m08/d06/ve/b/apolytikion1.pdf
+#     and text "<the text of your parish Apolytikion>"
+
+
+# Matins
+
+# The Great Doxology links a DCS page listing several scores per mode; take the doxology itself.
+# (Every other hymn with several scores of one kind takes the first in page order:
+# decision 2026-10-23, the built-in fallback of "prefers".)
+in ma: hymn "Great Doxology" prefers scores containing doxologymode

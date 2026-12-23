@@ -1,0 +1,6 @@
+.venv/
+output/
+hymn-sources
+__pycache__/
+.pytest_cache/
+private/
