@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QApplication, QFileDialog, QGridLayout, QHBoxLayo
                                QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton,
                                QSplitter, QTabWidget, QVBoxLayout, QWidget)
 
+from gui.highlight import LOG, PREFS, Highlighter
 from service_notation_generator.pipeline import ROOT, run
 
 COLORS = {logging.WARNING: "#b36b00", logging.ERROR: "#c00", logging.CRITICAL: "#c00"}
@@ -79,6 +80,7 @@ class Window(QMainWindow):
         self.log = QPlainTextEdit(readOnly=True)
         self.log.setLineWrapMode(QPlainTextEdit.NoWrap)
         self.log.setStyleSheet("font-family: monospace; font-size: 9pt;")
+        self.log_colors = Highlighter(self.log, LOG)
         self.summary = QLabel("No run yet.")
         self.summary.setWordWrap(True)
         log_box = QWidget()
@@ -90,6 +92,7 @@ class Window(QMainWindow):
         self.prefs_used = QPlainTextEdit("No run yet.", readOnly=True)
         self.prefs_used.setLineWrapMode(QPlainTextEdit.NoWrap)
         self.prefs_used.setStyleSheet("font-family: monospace; font-size: 9pt;")
+        self.prefs_colors = Highlighter(self.prefs_used, PREFS)
         tabs.addTab(self.prefs_used, "Preferences used")
         lv.addWidget(tabs, 1)
         lv.addWidget(self.summary)

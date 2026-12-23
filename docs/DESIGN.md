@@ -188,6 +188,7 @@ service_notation_generator/
   __main__.py    CLI: `python -m service_notation_generator <url>`
 gui/
   app.py         PySide6 window (URL bar, log panel, PDF panel) and the QThread worker
+  highlight.py   syntax colours for the Log and Preferences used tabs
 hymn-sources/
 output/
 tests/
